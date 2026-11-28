@@ -107,6 +107,7 @@ class InvoiceItem(models.Model):
     sl_no        = models.IntegerField(default=1)
     product      = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True, blank=True)
     description  = models.CharField(max_length=500)
+    product_description = models.TextField(blank=True)
     hsn_sac      = models.CharField(max_length=20, blank=True)
     unit         = models.CharField(max_length=20, default='Nos')
     quantity     = models.DecimalField(max_digits=10, decimal_places=2, default=1)

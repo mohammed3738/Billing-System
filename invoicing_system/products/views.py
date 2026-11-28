@@ -28,7 +28,7 @@ def product_create(request):
             messages.success(request, f'Product "{product.name}" created!')
             if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
                 return JsonResponse({'success': True, 'id': product.id, 'name': product.name,
-                    'rate': str(product.rate), 'hsn': product.hsn_sac,
+                    'description': product.description, 'rate': str(product.rate), 'hsn': product.hsn_sac,
                     'gst_rate': product.gst_rate, 'unit': product.unit})
             return redirect('products:list')
     else:
@@ -75,7 +75,7 @@ def product_search_ajax(request):
                 output_field=IntegerField(),
             )
         ).order_by('match_priority', 'name')
-    data = [{'id': p.id, 'name': p.name, 'hsn_sac': p.hsn_sac,
+    data = [{'id': p.id, 'name': p.name, 'description': p.description, 'hsn_sac': p.hsn_sac,
              'rate': str(p.rate), 'unit': p.unit, 'gst_rate': p.gst_rate, 'text': p.name}
             for p in products[:20]]
     return JsonResponse({'results': data})
@@ -95,13 +95,14 @@ def product_get_or_create(request):
         else:
             product = Product.objects.create(
                 company=company, name=name,
+                description=data.get('description', '').strip(),
                 rate=data.get('rate', 0),
                 hsn_sac=data.get('hsn_sac', ''),
                 gst_rate=data.get('gst_rate', 18),
                 unit=data.get('unit', 'Nos'),
             )
             created = True
-        return JsonResponse({'id': product.id, 'name': product.name, 'rate': str(product.rate),
+        return JsonResponse({'id': product.id, 'name': product.name, 'description': product.description, 'rate': str(product.rate),
             'hsn_sac': product.hsn_sac, 'gst_rate': product.gst_rate,
             'unit': product.unit, 'created': created})
     return JsonResponse({'error': 'POST required'}, status=405)

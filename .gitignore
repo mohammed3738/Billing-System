@@ -13,6 +13,7 @@ staticfiles/
 # Virtual env
 venv/
 env/
+**/.venv/
 
 # VS Code
 .vscode/

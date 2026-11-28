@@ -165,6 +165,7 @@
   <div class="card-dark" style="width:380px;">
     <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;margin-bottom:14px;">Quick Add Product</div>
     <div class="mb-2"><label class="form-label">Name</label><input type="text" id="pm_name" class="form-control"/></div>
+    <div class="mb-2"><label class="form-label">Description</label><textarea id="pm_description" class="form-control" rows="2"></textarea></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;" class="mb-3">
       <div><label class="form-label">Rate (₹)</label><input type="number" id="pm_rate" class="form-control" step="0.01" value="0"/></div>
       <div><label class="form-label">HSN/SAC</label><input type="text" id="pm_hsn" class="form-control"/></div>
@@ -298,6 +299,9 @@ function buildRow(it, i) {
       <input type="text" class="form-control fc-sm prod-search" placeholder="Type product name"
         value="${escH(it.description||'')}" oninput="handleProductInput(${i},this.value)"
         onfocus="initProdSearch(${i},this)" id="desc_${i}" data-row-index="${i}" autocomplete="off"/>
+      <textarea id="product_description_${i}" class="form-control fc-sm" rows="2" placeholder="Product description"
+        style="margin-top:4px;font-size:11px;min-height:44px;resize:vertical;"
+        oninput="updateItem(${i},'product_description',this.value)">${escH(it.product_description||'')}</textarea>
     </td>
     <td><input type="text" class="form-control fc-sm" value="${escH(it.hsn_sac||'')}" placeholder="HSN" oninput="updateItem(${i},'hsn_sac',this.value)"/></td>
     <td><select class="form-select fc-sm" onchange="updateItem(${i},'unit',this.value)">${unitOpts}</select></td>
@@ -311,7 +315,7 @@ function buildRow(it, i) {
 }
 
 function calcAmt(it){ return (parseFloat(it.quantity)||0)*(parseFloat(it.rate)||0)*(1-(parseFloat(it.discount_pct)||0)/100); }
-function addRow(){ items.push({description:'',hsn_sac:'',unit:'Nos',quantity:1,rate:0,discount_pct:0,gst_rate:18,amount:0,product_id:null}); renderRows(); setTimeout(()=>document.getElementById(`desc_${items.length-1}`)?.focus(),50); }
+function addRow(){ items.push({description:'',product_description:'',hsn_sac:'',unit:'Nos',quantity:1,rate:0,discount_pct:0,gst_rate:18,amount:0,product_id:null}); renderRows(); setTimeout(()=>document.getElementById(`desc_${items.length-1}`)?.focus(),50); }
 function removeRow(i){ items.splice(i,1); renderRows(); }
 function updateItem(i,key,val){ items[i][key]=val; items[i].amount=calcAmt(items[i]); const el=document.getElementById(`amt_${i}`); if(el)el.textContent='₹'+fmt(items[i].amount); recalc(); }
 
@@ -373,6 +377,9 @@ function initProdSearch(i, el) {
 function handleProductInput(i, value) {
   items[i].description = value;
   items[i].product_id  = null;
+  items[i].product_description = '';
+  const productDescriptionEl = document.getElementById(`product_description_${i}`);
+  if (productDescriptionEl) productDescriptionEl.value = '';
   items[i].amount      = calcAmt(items[i]);
   const amtEl = document.getElementById(`amt_${i}`);
   if (amtEl) amtEl.textContent = '₹' + fmt(items[i].amount);
@@ -396,9 +403,10 @@ function renderProdDD(i, results, q) {
   const query = String(q || '').trim().toLowerCase();
   const hasExact = results.some(p => String(p.name || '').trim().toLowerCase() === query);
   const rows = results.map(p =>
-    `<div class="ac-item" onclick="selectProduct(${i},${p.id},'${escJs(p.name)}',${p.rate},'${escJs(p.hsn_sac)}',${p.gst_rate},'${p.unit}')">
-      <div>${p.name}</div>
-      <div class="sub">HSN: ${p.hsn_sac || '—'} &nbsp;·&nbsp; ₹${p.rate} &nbsp;·&nbsp; GST ${p.gst_rate}%</div>
+    `<div class="ac-item" onclick="selectProduct(${i},${p.id},'${escH(escJs(p.name))}','${escH(escJs(p.description||''))}',${p.rate},'${escH(escJs(p.hsn_sac))}',${p.gst_rate},'${escH(escJs(p.unit))}')">
+      <div>${escH(p.name)}</div>
+      ${p.description ? `<div class="sub">${escH(p.description)}</div>` : ''}
+      <div class="sub">HSN: ${escH(p.hsn_sac || '—')} &nbsp;·&nbsp; ₹${p.rate} &nbsp;·&nbsp; GST ${p.gst_rate}%</div>
     </div>`
   ).join('');
   const create = q.trim() && !hasExact
@@ -411,8 +419,8 @@ function renderProdDD(i, results, q) {
   portalDD.style.display = 'block';
 }
 
-function selectProduct(i, id, name, rate, hsn, gst, unit) {
-  items[i] = {...items[i], product_id:id, description:name, rate:rate, hsn_sac:hsn, gst_rate:gst, unit:unit};
+function selectProduct(i, id, name, productDescription, rate, hsn, gst, unit) {
+  items[i] = {...items[i], product_id:id, description:name, product_description:productDescription, rate:rate, hsn_sac:hsn, gst_rate:gst, unit:unit};
   hidePortalDD();
   renderRows();
   setTimeout(() => document.getElementById(`desc_${i}`)?.focus(), 50);
@@ -438,6 +446,7 @@ document.addEventListener('click', e => {
 function openProdModal(rowIdx,name){
   activeRowIdx=rowIdx;
   document.getElementById('pm_name').value=name;
+  document.getElementById('pm_description').value=items[rowIdx]?.product_description || '';
   document.getElementById('pm_rate').value=items[rowIdx]?.rate || 0;
   document.getElementById('pm_hsn').value=items[rowIdx]?.hsn_sac || '';
   document.getElementById('pm_gst').value=String(items[rowIdx]?.gst_rate ?? 18);
@@ -448,15 +457,16 @@ function closeModal(){ document.getElementById('prodModal').style.display='none'
 function saveQuickProduct(){
   const name=document.getElementById('pm_name').value.trim();
   if(!name){alert('Name required');return;}
+  const description=document.getElementById('pm_description').value.trim();
   const rate=document.getElementById('pm_rate').value || 0;
   const hsn_sac=document.getElementById('pm_hsn').value;
   const gst_rate=parseInt(document.getElementById('pm_gst').value || '18');
   const unit=document.getElementById('pm_unit').value || 'Nos';
   fetch('/products/api/get-or-create/',{method:'POST',
     headers:{'Content-Type':'application/json','X-CSRFToken':CSRF},
-    body:JSON.stringify({name,rate,hsn_sac,gst_rate,unit})
+    body:JSON.stringify({name,description,rate,hsn_sac,gst_rate,unit})
   }).then(r=>r.json()).then(p=>{
-    if(activeRowIdx!==null) selectProduct(activeRowIdx,p.id,p.name,p.rate,p.hsn_sac,p.gst_rate,p.unit);
+    if(activeRowIdx!==null) selectProduct(activeRowIdx,p.id,p.name,p.description||'',p.rate,p.hsn_sac,p.gst_rate,p.unit);
     closeModal();
   });
 }
@@ -473,7 +483,7 @@ function submitInvoice(){
 // ── UTILS ─────────────────────────────────────────────────────────────────────
 function fmt(n){return parseFloat(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function escH(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function escJs(s){return String(s).replace(/'/g,"\\'").replace(/\n/g,' ');}
+function escJs(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r/g,'\\r').replace(/\n/g,'\\n');}
 
 // ── INIT ──────────────────────────────────────────────────────────────────────
 if(items.length) renderRows(); else addRow();

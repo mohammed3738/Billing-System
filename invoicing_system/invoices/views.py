@@ -107,6 +107,8 @@ def _save_invoice(request, invoice, company):
         if product:
             item['product_id'] = product.id
             item['description'] = product.name
+            if not str(item.get('product_description', '')).strip():
+                item['product_description'] = product.description
             if not str(item.get('hsn_sac', '')).strip():
                 item['hsn_sac'] = product.hsn_sac
             if not str(item.get('unit', '')).strip():
@@ -149,6 +151,7 @@ def _save_invoice(request, invoice, company):
             invoice=invoice, sl_no=i,
             product_id=item.get('product_id') or None,
             description=item.get('description', ''),
+            product_description=item.get('product_description', ''),
             hsn_sac=item.get('hsn_sac', ''),
             unit=item.get('unit', 'Nos'),
             quantity=Decimal(str(item.get('quantity', 1))),

@@ -15,6 +15,7 @@ class Product(models.Model):
         related_name='products', null=True, blank=True
     )
     name     = models.CharField(max_length=300)
+    description = models.TextField(blank=True)
     hsn_sac  = models.CharField(max_length=20, blank=True, verbose_name='HSN/SAC Code')
     unit     = models.CharField(max_length=20, choices=UNIT_CHOICES, default='Nos')
     rate     = models.DecimalField(max_digits=12, decimal_places=2, default=0)

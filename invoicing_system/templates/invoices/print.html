@@ -28,6 +28,7 @@ table.items td{border:1px solid #ccc;padding:4px 5px;font-size:10.5px;}
 table.items td.r{text-align:right;}
 table.items td.c{text-align:center;}
 table.items tr:nth-child(even){background:#f9f9f9;}
+.item-description{margin-top:2px;color:#444;font-size:9.5px;line-height:1.35;white-space:normal;}
 .totals{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-bottom:2mm;}
 .gst-tbl{width:100%;border-collapse:collapse;}
 .gst-tbl th,.gst-tbl td{border:1px solid #ccc;padding:3px 6px;font-size:10px;text-align:center;}
@@ -124,7 +125,7 @@ table.items tr:nth-child(even){background:#f9f9f9;}
     {% for item in invoice.items.all %}
     <tr>
       <td class="c">{{ item.sl_no }}</td>
-      <td>{{ item.description }}</td>
+      <td>{{ item.description }}{% if item.product_description %}<div class="item-description">{{ item.product_description|linebreaksbr }}</div>{% elif item.product.description %}<div class="item-description">{{ item.product.description|linebreaksbr }}</div>{% endif %}</td>
       <td class="c">{{ item.hsn_sac|default:"" }}</td>
       <td class="c">{{ item.unit }}</td>
       <td class="r">{{ item.quantity|floatformat:0 }}</td>

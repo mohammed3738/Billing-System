@@ -16,11 +16,18 @@ Taxporium (Django superuser)
 
 ---
 
-## Setup (3 commands)
+## Setup
 
-Create a PostgreSQL database first, then provide the connection settings in a `.env` file:
+Local development uses SQLite by default, so no database server is needed. To configure it explicitly, create a `.env` file in the `invoicing_system` directory:
 
 ```env
+DATABASE_ENGINE=sqlite
+```
+
+For a server deployment, create a PostgreSQL database and set these values in that server's `.env` file instead:
+
+```env
+DATABASE_ENGINE=postgresql
 POSTGRES_DB=invoicing_system
 POSTGRES_USER=postgres
 POSTGRES_PASSWORD=your_password
@@ -28,8 +35,29 @@ POSTGRES_HOST=localhost
 POSTGRES_PORT=5432
 ```
 
+You can start from `.env.example`; keep real database credentials out of version control.
+
+From the `invoicing_system` directory, create and activate a virtual environment:
+
+**Windows (PowerShell):**
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux:**
+
 ```bash
-pip install -r requirements.txt
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Then install the dependencies and finish setup:
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 python setup.py          # migrations + sample data + superuser prompt
 python manage.py runserver
 ```
@@ -64,7 +92,7 @@ Open: **http://127.0.0.1:8000/**
 - Live line-item table with product autocomplete (type → suggestions appear)
 - Get-or-create: type a new product name → inline quick-create modal
 - PO Date field added under Invoice Details
-- Description is a free-text field in the invoice row (not from product master)
+- Product descriptions are saved with products, filled into invoice rows, and included on printed invoices
 - Auto GST detection: compares first 2 digits of company GSTIN vs client GSTIN
   - Same state → CGST + SGST auto-selected
   - Different state → IGST auto-selected
@@ -106,8 +134,8 @@ Open: **http://127.0.0.1:8000/**
 ---
 
 ## Product Master
-- Fields: Name, HSN/SAC, Unit, Rate, GST Rate, Service flag
-- Description removed (description is typed fresh in each invoice row)
+- Fields: Name, Description, HSN/SAC, Unit, Rate, GST Rate, Service flag
+- Product descriptions are copied to invoice rows and can be edited per invoice
 - Category removed (simplified)
 
 ## Invoice Item Row
