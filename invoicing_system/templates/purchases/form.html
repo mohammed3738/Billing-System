@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — TFS{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div style="max-width:760px;">
+<form method="post" enctype="multipart/form-data">
+{% csrf_token %}
+
+<div class="card-dark mb-3">
+  <div class="sec-hdr"><i class="fa fa-paperclip me-2"></i>Invoice File</div>
+  {{ form.attachment }}
+  <div id="scanStatus" style="font-size:12px;margin-top:8px;color:var(--text-muted);">
+    Attach the invoice (PDF or photo) and the fields below are filled in for you. Check them before saving.
+  </div>
+  {% if purchase.attachment %}
+    <div style="font-size:12px;margin-top:6px;">
+      Current: <a href="{{ purchase.attachment.url }}" target="_blank" style="color:var(--accent);">{{ purchase.filename }}</a>
+    </div>
+  {% endif %}
+  {% for e in form.attachment.errors %}<div style="color:#ef4444;font-size:12px;">{{ e }}</div>{% endfor %}
+</div>
+
+<div class="card-dark mb-3">
+  <div class="sec-hdr"><i class="fa fa-file-invoice me-2"></i>Purchase Details</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+    <div>
+      <label class="form-label">Purchase Date *</label>
+      {{ form.purchase_date }}
+      {% for e in form.purchase_date.errors %}<div style="color:#ef4444;font-size:12px;">{{ e }}</div>{% endfor %}
+    </div>
+    <div>
+      <label class="form-label">Invoice No. *</label>
+      {{ form.invoice_number }}
+      {% for e in form.invoice_number.errors %}<div style="color:#ef4444;font-size:12px;">{{ e }}</div>{% endfor %}
+    </div>
+    <div>
+      <label class="form-label">Vendor *</label>
+      {{ form.vendor_name }}
+      {% for e in form.vendor_name.errors %}<div style="color:#ef4444;font-size:12px;">{{ e }}</div>{% endfor %}
+    </div>
+    <div>
+      <label class="form-label">Amount *</label>
+      {{ form.amount }}
+      {% for e in form.amount.errors %}<div style="color:#ef4444;font-size:12px;">{{ e }}</div>{% endfor %}
+    </div>
+    <div style="grid-column:span 2;">
+      <label class="form-label">Notes</label>
+      {{ form.notes }}
+    </div>
+  </div>
+</div>
+
+<div class="d-flex gap-2">
+  <button type="submit" class="btn-accent"><i class="fa fa-save me-1"></i>Save</button>
+  <a href="{% url 'purchases:list' %}" class="btn-ghost">Cancel</a>
+</div>
+</form>
+</div>
+
+<script>
+const scanUrl = "{% url 'purchases:scan' %}";
+const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+const fileInput = document.querySelector('#{{ form.attachment.auto_id }}');
+const status = document.getElementById('scanStatus');
+const targets = {
+  purchase_date:  document.querySelector('#{{ form.purchase_date.auto_id }}'),
+  invoice_number: document.querySelector('#{{ form.invoice_number.auto_id }}'),
+  vendor_name:    document.querySelector('#{{ form.vendor_name.auto_id }}'),
+  amount:         document.querySelector('#{{ form.amount.auto_id }}'),
+};
+
+fileInput.addEventListener('change', async () => {
+  const file = fileInput.files[0];
+  if (!file) return;
+  status.textContent = 'Reading the invoice… the first scan takes a few seconds.';
+  status.style.color = 'var(--text-muted)';
+
+  const body = new FormData();
+  body.append('attachment', file);
+  let data;
+  try {
+    const res = await fetch(scanUrl, {method: 'POST', headers: {'X-CSRFToken': csrf}, body});
+    data = await res.json();
+  } catch (e) {
+    status.textContent = 'Could not reach the server — type the fields in yourself.';
+    return;
+  }
+  if (data.error) {
+    status.textContent = data.error + ' Type the fields in yourself.';
+    status.style.color = '#f59e0b';
+    return;
+  }
+
+  // Only fill what the user has not already typed.
+  const filled = [];
+  for (const [name, el] of Object.entries(targets)) {
+    const value = data.fields[name];
+    if (value && el && !el.value) { el.value = value; filled.push(name.replace('_', ' ')); }
+  }
+  if (filled.length) {
+    status.textContent = 'Filled ' + filled.join(', ') + ' from the file — check them before saving.';
+    status.style.color = '#10b981';
+  } else {
+    status.textContent = 'Nothing readable found in the file — type the fields in yourself.';
+    status.style.color = '#f59e0b';
+  }
+});
+</script>
+{% endblock %}

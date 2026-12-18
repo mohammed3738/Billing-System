@@ -57,6 +57,11 @@
   <div class="sec-hdr"><i class="fa fa-file-invoice me-2"></i>Invoice Details</div>
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
     <div>
+      <label class="form-label">Invoice No.</label>
+      <input type="text" name="invoice_number" class="form-control" placeholder="Auto" value="{{ invoice.invoice_number|default:next_number }}"/>
+      <small style="font-size:10.5px;opacity:.6;">Auto-numbered — edit it to use your own.</small>
+    </div>
+    <div>
       <label class="form-label">Invoice Date *</label>
       <input type="date" name="invoice_date" class="form-control" value="{{ invoice.invoice_date|date:'Y-m-d'|default:today }}" required/>
     </div>

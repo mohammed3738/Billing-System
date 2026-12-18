@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "invoicing-system",
+      "runtimeExecutable": "invoicing_system/.venv/Scripts/python.exe",
+      "runtimeArgs": ["invoicing_system/manage.py", "runserver", "8000"],
+      "port": 8000
+    }
+  ]
+}

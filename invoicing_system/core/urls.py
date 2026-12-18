@@ -28,4 +28,5 @@ urlpatterns = [
     path('invoices/',  include('invoices.urls',    namespace='invoices')),
     path('quotations/', include('quotations.urls', namespace='quotations')),
     path('returns/',    include('returns.urls',    namespace='returns')),
+    path('purchases/',  include('purchases.urls',  namespace='purchases')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

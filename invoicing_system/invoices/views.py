@@ -3,7 +3,7 @@ from django.contrib import messages
 from django.http import JsonResponse
 from django.db.models import Q, Sum
 from django.conf import settings
-from .models import Invoice, InvoiceItem, Payment
+from .models import Invoice, InvoiceItem, Payment, next_invoice_number
 from .forms import PaymentForm
 from clients.models import Client
 from products.models import Product
@@ -44,6 +44,7 @@ def invoice_create(request):
     clients = Client.objects.filter(company=company, is_active=True)
     return render(request, 'invoices/form.html', {
         'title': 'New Invoice', 'clients': clients,
+        'next_number': next_invoice_number(company)[1],
         'today': datetime.date.today().strftime('%Y-%m-%d'),
         'company_gst': company.gst_no or '',
     })
@@ -63,6 +64,7 @@ def invoice_edit(request, pk):
     items = list(invoice.items.values())
     return render(request, 'invoices/form.html', {
         'title': f'Edit {invoice.invoice_number}', 'invoice': invoice,
+        'next_number': invoice.invoice_number,  # the template falls back to it; never used here
         'clients': clients, 'items_json': json.dumps(items, default=str),
         'today': datetime.date.today().strftime('%Y-%m-%d'),
         'company_gst': company.gst_no or '',
@@ -76,11 +78,23 @@ def _save_invoice(request, invoice, company):
         return redirect('invoices:create')
     client = get_object_or_404(Client, pk=client_id, company=company)
 
+    # invoice_number is unique per company, so a clash has to be caught before save().
+    number = data.get('invoice_number', '').strip()
+    if number:
+        clash = Invoice.objects.filter(company=company, invoice_number=number)
+        if invoice:
+            clash = clash.exclude(pk=invoice.pk)
+        if clash.exists():
+            messages.error(request, f'Invoice number {number} is already used.')
+            return redirect('invoices:edit', pk=invoice.pk) if invoice else redirect('invoices:create')
+
     if not invoice:
         invoice = Invoice(client=client, company=company)
     else:
         invoice.client = client
 
+    if number:
+        invoice.invoice_number = number
     invoice.invoice_date     = data.get('invoice_date') or datetime.date.today()
     invoice.gst_type         = data.get('gst_type', 'cgst_sgst')
     invoice.buyer_order_no   = data.get('buyer_order_no', '')

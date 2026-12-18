@@ -22,6 +22,20 @@ PAYMENT_MODE = [
     ('upi','UPI'),('bank_transfer','Bank Transfer'),('other','Other'),
 ]
 
+def next_invoice_number(company):
+    """Next sequence and the auto number for it, so the form can prefill what save() would pick."""
+    last = Invoice.objects.filter(company=company).order_by('-invoice_sequence').first()
+    seq = (last.invoice_sequence + 1) if last else 1
+    if company:
+        prefix = company.invoice_prefix or 'INV'
+        fy = company.financial_year or '26-27'
+    else:
+        from django.conf import settings
+        prefix = getattr(settings, 'INVOICE_PREFIX', 'INV')
+        fy = getattr(settings, 'FINANCIAL_YEAR', '26-27')
+    return seq, f"{prefix}/{fy}/{seq}"
+
+
 class Invoice(models.Model):
     company          = models.ForeignKey(
         'superadmin.Company', on_delete=models.CASCADE,
@@ -72,18 +86,13 @@ class Invoice(models.Model):
         return self.invoice_number or str(self.pk)
 
     def save(self, *args, **kwargs):
-        if not self.invoice_number:
-            last = Invoice.objects.filter(company=self.company).order_by('-invoice_sequence').first()
-            seq  = (last.invoice_sequence + 1) if last else 1
+        # A new invoice always takes the next sequence, even with a hand-typed number,
+        # so the series keeps advancing for the ones generated after it.
+        if not self.pk:
+            seq, auto_number = next_invoice_number(self.company)
             self.invoice_sequence = seq
-            if self.company:
-                prefix = self.company.invoice_prefix or 'INV'
-                fy     = self.company.financial_year or '26-27'
-            else:
-                from django.conf import settings
-                prefix = getattr(settings, 'INVOICE_PREFIX', 'INV')
-                fy     = getattr(settings, 'FINANCIAL_YEAR', '26-27')
-            self.invoice_number = f"{prefix}/{fy}/{seq}"
+            if not self.invoice_number:
+                self.invoice_number = auto_number
         if self.due_date is None and self.invoice_date:
             days = self.client.term_in_days if self.client_id else 30
             inv_d = self.invoice_date
