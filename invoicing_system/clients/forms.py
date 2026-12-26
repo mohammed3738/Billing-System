@@ -5,7 +5,7 @@ from .models import Client, ClientDocument, STATE_CHOICES, PAYMENT_TERMS
 class ClientForm(forms.ModelForm):
     class Meta:
         model = Client
-        exclude = ['client_code', 'created_at', 'updated_at', 'is_active']
+        exclude = ['company', 'client_code', 'created_at', 'updated_at', 'is_active']
         widgets = {
             'vendor_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter company/person name'}),
             'gst_no': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'GST Number'}),
