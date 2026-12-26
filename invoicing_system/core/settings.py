@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     'invoices',
     'quotations',
     'returns',
+    'purchases',
     'dashboard',
 ]
 

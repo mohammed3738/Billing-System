@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Purchase Invoices — TFS{% endblock %}
+{% block page_title %}Purchase Invoices{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <form class="d-flex gap-2 align-items-center flex-wrap" method="get">
+    <div class="search-wrap">
+      <i class="fa fa-magnifying-glass"></i>
+      <input type="text" name="q" value="{{ q }}" class="search-box" placeholder="Vendor or invoice no..."/>
+    </div>
+    <input type="date" name="date_from" value="{{ date_from }}" class="form-control" style="width:auto;"/>
+    <span style="color:var(--text-muted);">to</span>
+    <input type="date" name="date_to" value="{{ date_to }}" class="form-control" style="width:auto;"/>
+    <button class="btn-ghost" type="submit">Filter</button>
+  </form>
+  <a href="{% url 'purchases:create' %}" class="btn-accent"><i class="fa fa-plus me-1"></i>Add Purchase Invoice</a>
+</div>
+
+<div class="card-dark mb-3" style="display:flex;justify-content:space-between;align-items:center;">
+  <div><span style="color:var(--text-muted);font-size:12px;">TOTAL PURCHASES</span>
+    <div style="font-size:22px;font-weight:700;">₹{{ total|floatformat:2 }}</div></div>
+  <div style="text-align:right;"><span style="color:var(--text-muted);font-size:12px;">INVOICES</span>
+    <div style="font-size:22px;font-weight:700;">{{ purchases|length }}</div></div>
+</div>
+
+<div class="card-dark" style="padding:0;overflow:hidden;">
+  <table class="table-dark-custom">
+    <thead><tr>
+      <th>Date</th><th>Invoice No.</th><th>Vendor</th><th>Amount</th><th>File</th><th>Notes</th><th>Actions</th>
+    </tr></thead>
+    <tbody>
+    {% for p in purchases %}
+    <tr>
+      <td style="font-size:13px;">{{ p.purchase_date|date:"d M Y" }}</td>
+      <td style="color:var(--accent);font-weight:600;">{{ p.invoice_number }}</td>
+      <td style="font-weight:500;">{{ p.vendor_name }}</td>
+      <td style="font-weight:600;">₹{{ p.amount|floatformat:2 }}</td>
+      <td>
+        {% if p.attachment %}
+          <a href="{{ p.attachment.url }}" target="_blank" class="btn-ghost" style="padding:4px 8px;font-size:12px;"
+             title="{{ p.filename }}"><i class="fa fa-paperclip"></i></a>
+        {% else %}<span style="color:var(--text-muted);">—</span>{% endif %}
+      </td>
+      <td style="font-size:12px;color:var(--text-muted);">{{ p.notes|default:"—" }}</td>
+      <td>
+        <div class="d-flex gap-1">
+          <a href="{% url 'purchases:edit' p.pk %}" class="btn-ghost" style="padding:5px 9px;font-size:12px;"><i class="fa fa-pencil"></i></a>
+          <form method="post" action="{% url 'purchases:delete' p.pk %}"
+                onsubmit="return confirm('Delete purchase invoice {{ p.invoice_number|escapejs }}? This cannot be undone.');">
+            {% csrf_token %}
+            <button class="btn-ghost" style="padding:5px 9px;font-size:12px;color:#ef4444;" type="submit"><i class="fa fa-trash"></i></button>
+          </form>
+        </div>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted);">
+      No purchase invoices yet. <a href="{% url 'purchases:create' %}" style="color:var(--accent);">Add one →</a>
+    </td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
