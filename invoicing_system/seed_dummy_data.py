@@ -160,71 +160,71 @@ def gst_type_for(co, client):
     return 'cgst_sgst' if co.gst_no[:2] == client.gst_no[:2] else 'igst'
 
 
-# invoice spec: days_ago, client, [(product, qty, discount_pct)], paid_fraction, mode
+# invoice spec: days_ago, client, [(product, qty)], paid_fraction, mode
 INVOICES = [
     (118, 'ANOOP C.H.S. LTD', [
-        ('CP Plus 2MP HD IR Bullet Camera', 8, 0),
-        ('Hikvision 8CH DVR', 1, 0),
-        ('Seagate SkyHawk 1TB Surveillance HDD', 1, 0),
-        ('Polycab 4+1 CCTV Cable', 180, 0),
-        ('New Camera Installation Charge', 8, 0),
+        ('CP Plus 2MP HD IR Bullet Camera', 8),
+        ('Hikvision 8CH DVR', 1),
+        ('Seagate SkyHawk 1TB Surveillance HDD', 1),
+        ('Polycab 4+1 CCTV Cable', 180),
+        ('New Camera Installation Charge', 8),
     ], 1.0, 'neft'),
     (96, 'Sai Shraddha Enterprises', [
-        ('CP Plus 2MP Dome Camera', 4, 5),
-        ('Hikvision 4CH DVR', 1, 0),
-        ('12V 5A SMPS Power Supply', 1, 0),
-        ('CCTV Wiring Labour Charges', 120, 0),
+        ('CP Plus 2MP Dome Camera', 4),
+        ('Hikvision 4CH DVR', 1),
+        ('12V 5A SMPS Power Supply', 1),
+        ('CCTV Wiring Labour Charges', 120),
     ], 1.0, 'upi'),
     (84, 'Shree Ganesh Textiles', [
-        ('CP Plus 2MP HD IR Bullet Camera', 16, 0),
-        ('Hikvision 8CH DVR', 2, 0),
-        ('Cat6 LAN Cable', 300, 0),
-        ('2U Network Rack', 1, 0),
+        ('CP Plus 2MP HD IR Bullet Camera', 16),
+        ('Hikvision 8CH DVR', 2),
+        ('Cat6 LAN Cable', 300),
+        ('2U Network Rack', 1),
     ], 1.0, 'neft'),
     (72, 'Greenfield Realty LLP', [
-        ('CP Plus 2MP Dome Camera', 10, 0),
-        ('Seagate SkyHawk 1TB Surveillance HDD', 2, 0),
-        ('DVR & SMPS Wiring Alignment', 1, 0),
+        ('CP Plus 2MP Dome Camera', 10),
+        ('Seagate SkyHawk 1TB Surveillance HDD', 2),
+        ('DVR & SMPS Wiring Alignment', 1),
     ], 0.5, 'cheque'),
     (61, 'Mahalaxmi Jewellers', [
-        ('CP Plus 2MP HD IR Bullet Camera', 6, 0),
-        ('5x5 Surface Box', 12, 0),
-        ('Wire BNC & DC Pin with Connection', 12, 0),
-        ('New Camera Installation Charge', 6, 0),
+        ('CP Plus 2MP HD IR Bullet Camera', 6),
+        ('5x5 Surface Box', 12),
+        ('Wire BNC & DC Pin with Connection', 12),
+        ('New Camera Installation Charge', 6),
     ], 1.0, 'cash'),
     (48, 'Vertex Softech Pvt Ltd', [
-        ('Annual Maintenance Contract', 1, 0),
-        ('Cat6 LAN Cable', 450, 10),
+        ('Annual Maintenance Contract', 1),
+        ('Cat6 LAN Cable', 450),
     ], 0.0, 'neft'),
     (40, 'Orchid Hospital', [
-        ('CP Plus 2MP Dome Camera', 14, 0),
-        ('Hikvision 8CH DVR', 2, 0),
-        ('Seagate SkyHawk 1TB Surveillance HDD', 2, 0),
-        ('CCTV Wiring Labour Charges', 260, 0),
-        ('New Camera Installation Charge', 14, 0),
+        ('CP Plus 2MP Dome Camera', 14),
+        ('Hikvision 8CH DVR', 2),
+        ('Seagate SkyHawk 1TB Surveillance HDD', 2),
+        ('CCTV Wiring Labour Charges', 260),
+        ('New Camera Installation Charge', 14),
     ], 0.35, 'neft'),
     (27, 'ANOOP C.H.S. LTD', [
-        ('Annual Maintenance Contract', 1, 0),
+        ('Annual Maintenance Contract', 1),
     ], 1.0, 'upi'),
     (19, 'Sai Shraddha Enterprises', [
-        ('12V 5A SMPS Power Supply', 2, 0),
-        ('Wire BNC & DC Pin with Connection', 8, 0),
-        ('CCTV Wiring Labour Charges', 60, 0),
+        ('12V 5A SMPS Power Supply', 2),
+        ('Wire BNC & DC Pin with Connection', 8),
+        ('CCTV Wiring Labour Charges', 60),
     ], 0.0, 'cash'),
     (11, 'Greenfield Realty LLP', [
-        ('CP Plus 2MP HD IR Bullet Camera', 12, 5),
-        ('Hikvision 8CH DVR', 1, 0),
-        ('Polycab 4+1 CCTV Cable', 220, 0),
-        ('New Camera Installation Charge', 12, 0),
+        ('CP Plus 2MP HD IR Bullet Camera', 12),
+        ('Hikvision 8CH DVR', 1),
+        ('Polycab 4+1 CCTV Cable', 220),
+        ('New Camera Installation Charge', 12),
     ], 0.4, 'neft'),
     (5, 'Mahalaxmi Jewellers', [
-        ('CP Plus 2MP Dome Camera', 2, 0),
-        ('New Camera Installation Charge', 2, 0),
+        ('CP Plus 2MP Dome Camera', 2),
+        ('New Camera Installation Charge', 2),
     ], 1.0, 'upi'),
     (2, 'Orchid Hospital', [
-        ('Cat6 LAN Cable', 120, 0),
-        ('2U Network Rack', 1, 0),
-        ('DVR & SMPS Wiring Alignment', 1, 0),
+        ('Cat6 LAN Cable', 120),
+        ('2U Network Rack', 1),
+        ('DVR & SMPS Wiring Alignment', 1),
     ], 0.0, 'neft'),
 ]
 
@@ -255,23 +255,20 @@ def invoices(co, cl, pr):
         inv.save()
 
         subtotal = Decimal('0')
-        gross = Decimal('0')
         gst_total = Decimal('0')
-        for sl, (product_name, qty, disc) in enumerate(rows, start=1):
+        for sl, (product_name, qty) in enumerate(rows, start=1):
             p = pr[product_name]
             item = InvoiceItem(
                 invoice=inv, sl_no=sl, product=p, description=p.name,
                 product_description=p.description, hsn_sac=p.hsn_sac,
                 unit=p.unit, quantity=Decimal(qty), rate=p.rate,
-                discount_pct=Decimal(disc), gst_rate=p.gst_rate,
+                gst_rate=p.gst_rate,
             )
             item.save()  # computes amount
-            gross += p.rate * Decimal(qty)
             subtotal += item.amount
             gst_total += item.amount * Decimal(p.gst_rate) / Decimal(100)
 
-        inv.subtotal = money(gross)
-        inv.discount_amount = money(gross - subtotal)
+        inv.subtotal = money(subtotal)
         inv.taxable_amount = money(subtotal)
         if inv.gst_type == 'igst':
             inv.igst_amount = money(gst_total)

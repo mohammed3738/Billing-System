@@ -113,7 +113,6 @@
         <th style="width:54px;">Unit</th>
         <th style="width:56px;">Qty</th>
         <th style="width:100px;">Rate (₹)</th>
-        <th style="width:56px;">Disc%</th>
         <th style="width:56px;">GST%</th>
         <th style="width:105px;">Amount (₹)</th>
         <th style="width:28px;"></th>
@@ -303,15 +302,14 @@ function buildRow(it, i) {
     <td><select class="form-select fc-sm" onchange="updateItem(${i},'unit',this.value)">${unitOpts}</select></td>
     <td><input type="number" class="form-control fc-sm" value="${it.quantity||1}" min="0" step="0.01" oninput="updateItem(${i},'quantity',parseFloat(this.value)||0)"/></td>
     <td><input type="number" class="form-control fc-sm" value="${it.rate||0}" min="0" step="0.01" oninput="updateItem(${i},'rate',parseFloat(this.value)||0)"/></td>
-    <td><input type="number" class="form-control fc-sm" value="${it.discount_pct||0}" min="0" max="100" step="0.01" oninput="updateItem(${i},'discount_pct',parseFloat(this.value)||0)"/></td>
     <td><select class="form-select fc-sm" onchange="updateItem(${i},'gst_rate',parseInt(this.value))">${gstOpts}</select></td>
     <td style="text-align:right;font-weight:600;font-size:13px;" id="amt_${i}">₹${fmt(calcAmt(it))}</td>
     <td><button type="button" class="rm-btn" onclick="removeRow(${i})"><i class="fa fa-xmark"></i></button></td>
   </tr>`;
 }
 
-function calcAmt(it){ return (parseFloat(it.quantity)||0)*(parseFloat(it.rate)||0)*(1-(parseFloat(it.discount_pct)||0)/100); }
-function addRow(){ items.push({description:'',hsn_sac:'',unit:'Nos',quantity:1,rate:0,discount_pct:0,gst_rate:18,amount:0,product_id:null}); renderRows(); setTimeout(()=>document.getElementById(`desc_${items.length-1}`)?.focus(),50); }
+function calcAmt(it){ return (parseFloat(it.quantity)||0)*(parseFloat(it.rate)||0); }
+function addRow(){ items.push({description:'',hsn_sac:'',unit:'Nos',quantity:1,rate:0,gst_rate:18,amount:0,product_id:null}); renderRows(); setTimeout(()=>document.getElementById(`desc_${items.length-1}`)?.focus(),50); }
 function removeRow(i){ items.splice(i,1); renderRows(); }
 function updateItem(i,key,val){ items[i][key]=val; items[i].amount=calcAmt(items[i]); const el=document.getElementById(`amt_${i}`); if(el)el.textContent='₹'+fmt(items[i].amount); recalc(); }
 

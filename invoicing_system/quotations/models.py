@@ -41,7 +41,6 @@ class Quotation(models.Model):
     gst_type = models.CharField(max_length=20, choices=GST_TYPE_CHOICES, default='cgst_sgst')
 
     subtotal = models.DecimalField(max_digits=14, decimal_places=2, default=0)
-    discount_amount = models.DecimalField(max_digits=14, decimal_places=2, default=0)
     taxable_amount = models.DecimalField(max_digits=14, decimal_places=2, default=0)
     cgst_amount = models.DecimalField(max_digits=14, decimal_places=2, default=0)
     sgst_amount = models.DecimalField(max_digits=14, decimal_places=2, default=0)
@@ -103,7 +102,6 @@ class QuotationItem(models.Model):
     unit = models.CharField(max_length=20, default='Nos')
     quantity = models.DecimalField(max_digits=10, decimal_places=2, default=1)
     rate = models.DecimalField(max_digits=12, decimal_places=2, default=0)
-    discount_pct = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     amount = models.DecimalField(max_digits=14, decimal_places=2, default=0)
     gst_rate = models.IntegerField(default=0)
 
@@ -111,8 +109,7 @@ class QuotationItem(models.Model):
         ordering = ['sl_no']
 
     def save(self, *args, **kwargs):
-        disc = self.rate * self.quantity * self.discount_pct / 100
-        self.amount = (self.rate * self.quantity) - disc
+        self.amount = self.rate * self.quantity
         super().save(*args, **kwargs)
 
     def __str__(self):

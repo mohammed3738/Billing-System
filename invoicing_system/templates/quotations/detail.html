@@ -65,7 +65,6 @@
             <th>HSN/SAC</th>
             <th>Qty</th>
             <th>Rate</th>
-            <th>Disc%</th>
             <th>GST%</th>
             <th style="text-align:right;">Amount</th>
           </tr></thead>
@@ -77,7 +76,6 @@
             <td style="color:var(--text-muted);">{{ item.hsn_sac|default:"-" }}</td>
             <td>{{ item.quantity }} {{ item.unit }}</td>
             <td>Rs.{{ item.rate|floatformat:2 }}</td>
-            <td>{{ item.discount_pct|floatformat:0 }}%</td>
             <td>{{ item.gst_rate }}%</td>
             <td style="text-align:right;font-weight:600;">Rs.{{ item.amount|floatformat:2 }}</td>
           </tr>

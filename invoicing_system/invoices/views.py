@@ -136,9 +136,8 @@ def _save_invoice(request, invoice, company):
     for item in items_data:
         qty      = Decimal(str(item.get('quantity', 0)))
         rate     = Decimal(str(item.get('rate', 0)))
-        disc     = Decimal(str(item.get('discount_pct', 0)))
         gst_rate = int(item.get('gst_rate', 0))
-        amt      = qty * rate * (1 - disc / 100)
+        amt      = qty * rate
         subtotal += amt
         gst_amt   = amt * gst_rate / 100
         if invoice.gst_type == 'igst':
@@ -170,7 +169,6 @@ def _save_invoice(request, invoice, company):
             unit=item.get('unit', 'Nos'),
             quantity=Decimal(str(item.get('quantity', 1))),
             rate=Decimal(str(item.get('rate', 0))),
-            discount_pct=Decimal(str(item.get('discount_pct', 0))),
             gst_rate=int(item.get('gst_rate', 0)),
             amount=Decimal(str(item.get('amount', 0))),
         )
@@ -284,9 +282,8 @@ def calculate_totals(request):
         for item in items:
             qty  = Decimal(str(item.get('quantity', 0)))
             rate = Decimal(str(item.get('rate', 0)))
-            disc = Decimal(str(item.get('discount_pct', 0)))
             gstr = int(item.get('gst_rate', 0))
-            amt  = qty * rate * (1 - disc / 100)
+            amt  = qty * rate
             subtotal += amt
             ga = amt * gstr / 100
             if gst_type == 'igst': igst += ga
