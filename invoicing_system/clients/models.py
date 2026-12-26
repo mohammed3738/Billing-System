@@ -84,6 +84,16 @@ class Client(models.Model):
     def __str__(self):
         return f"{self.client_code} - {self.vendor_name}"
 
+    def save(self, *args, **kwargs):
+        if not self.client_code:
+            last = Client.objects.filter(company=self.company).order_by('-id').first()
+            try:
+                num = int(last.client_code[1:]) + 1 if (last and last.client_code) else 1
+            except Exception:
+                num = 1
+            self.client_code = f"C{num:04d}"
+        super().save(*args, **kwargs)
+
 
 class ClientDocument(models.Model):
     client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name='documents')
@@ -103,13 +113,3 @@ class ClientDocument(models.Model):
         if self.attachment:
             return os.path.basename(self.attachment.name)
         return None
-
-    def save(self, *args, **kwargs):
-        if not self.client_code:
-            last = Client.objects.filter(company=self.company).order_by('-id').first()
-            try:
-                num = int(last.client_code[1:]) + 1 if (last and last.client_code) else 1
-            except Exception:
-                num = 1
-            self.client_code = f"C{num:04d}"
-        super().save(*args, **kwargs)
