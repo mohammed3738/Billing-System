@@ -21,7 +21,10 @@
         </div>
         <div class="mb-4">
           <label class="form-label">Password</label>
-          <input type="password" name="password" class="form-control" placeholder="Enter password" required/>
+          <div style="position:relative;">
+            <input type="password" name="password" id="loginPassword" class="form-control" placeholder="Enter password" style="padding-right:40px;" required/>
+            <span onclick="toggleLoginPwd()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--text-muted);font-size:14px;"><i class="fa fa-eye" id="loginPwdIcon"></i></span>
+          </div>
         </div>
         <button type="submit" class="btn-accent w-100" style="padding:10px;">Sign In <i class="fa fa-arrow-right ms-2"></i></button>
       </form>
@@ -31,4 +34,17 @@
     </div>
   </div>
 </div>
+<script>
+function toggleLoginPwd() {
+  const input = document.getElementById('loginPassword');
+  const icon = document.getElementById('loginPwdIcon');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.className = 'fa fa-eye-slash';
+  } else {
+    input.type = 'password';
+    icon.className = 'fa fa-eye';
+  }
+}
+</script>
 {% endblock %}
