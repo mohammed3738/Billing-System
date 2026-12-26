@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load billing_extras %}
 {% block title %}{{ client.vendor_name }} — TFS{% endblock %}
 {% block page_title %}{{ client.vendor_name }}{% endblock %}
 {% block content %}
@@ -35,7 +36,7 @@
         <tr>
           <td><a href="{% url 'invoices:detail' inv.pk %}" style="color:var(--accent);text-decoration:none;">{{ inv.invoice_number }}</a></td>
           <td>{{ inv.invoice_date|date:"d M Y" }}</td>
-          <td style="font-weight:600;">₹{{ inv.grand_total|floatformat:0 }}</td>
+          <td style="font-weight:600;">₹{{ inv.grand_total|inr:0 }}</td>
           <td><span class="badge-status badge-{{ inv.status }}">{{ inv.get_status_display }}</span></td>
         </tr>
         {% empty %}<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--text-muted);">No invoices yet.</td></tr>

@@ -50,6 +50,37 @@ def _number_to_words_indian(n):
 
 
 @register.filter
+def inr(value, decimals=2):
+    """Format a number with Indian comma grouping (lakh/crore)."""
+    try:
+        amount = Decimal(str(value))
+        decimals = int(decimals)
+    except (InvalidOperation, TypeError, ValueError):
+        return value
+
+    negative = amount < 0
+    quant = Decimal(1).scaleb(-decimals) if decimals else Decimal(1)
+    amount = abs(amount).quantize(quant)
+    int_part, _, dec_part = f"{amount:.{decimals}f}".partition('.')
+
+    if len(int_part) <= 3:
+        formatted = int_part
+    else:
+        last3 = int_part[-3:]
+        rest = int_part[:-3]
+        groups = []
+        while len(rest) > 2:
+            groups.insert(0, rest[-2:])
+            rest = rest[:-2]
+        if rest:
+            groups.insert(0, rest)
+        formatted = ','.join(groups) + ',' + last3
+
+    result = f"{formatted}.{dec_part}" if decimals else formatted
+    return f"-{result}" if negative else result
+
+
+@register.filter
 def amount_in_words(value):
     """Render a currency amount as 'Rupees ... and Paise ... Only'."""
     try:

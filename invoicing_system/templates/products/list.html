@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load billing_extras %}
 {% block title %}Products - TFS{% endblock %}
 {% block page_title %}Products & Services{% endblock %}
 {% block content %}
@@ -20,7 +21,7 @@
       <td style="font-weight:500;">{{ p.name }}{% if p.description %}<div style="font-size:11px;font-weight:400;color:var(--text-muted);margin-top:3px;">{{ p.description|truncatechars:90 }}</div>{% endif %}</td>
       <td style="color:var(--text-muted);">{{ p.hsn_sac|default:"-" }}</td>
       <td style="font-size:12px;">{{ p.unit }}</td>
-      <td style="font-weight:600;">{{ p.rate|floatformat:2 }}</td>
+      <td style="font-weight:600;">{{ p.rate|inr }}</td>
       <td><span style="background:rgba(34,211,238,.1);color:var(--accent2);padding:3px 8px;border-radius:4px;font-size:11px;">{{ p.gst_rate }}%</span></td>
       <td style="font-size:12px;">{% if p.is_service %}Service{% else %}Goods{% endif %}</td>
       <td>

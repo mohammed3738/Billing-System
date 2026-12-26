@@ -135,13 +135,13 @@ table.items tr:nth-child(even){background:#f9f9f9;}
       <td class="c">{{ item.hsn_sac|default:"" }}</td>
       <td class="c">{{ item.unit }}</td>
       <td class="r">{{ item.quantity|floatformat:0 }}</td>
-      <td class="r">{{ item.rate|floatformat:2 }}</td>
-      <td class="r" style="font-weight:600;">{{ item.amount|floatformat:2 }}</td>
+      <td class="r">{{ item.rate|inr }}</td>
+      <td class="r" style="font-weight:600;">{{ item.amount|inr }}</td>
     </tr>
     {% endfor %}
     <tr style="font-weight:700;background:#f0f0f0;">
       <td colspan="6" style="text-align:right;padding-right:8px;">Subtotal</td>
-      <td class="r">{{ invoice.subtotal|floatformat:2 }}</td>
+      <td class="r">{{ invoice.subtotal|inr }}</td>
     </tr>
     </tbody>
   </table>
@@ -149,13 +149,13 @@ table.items tr:nth-child(even){background:#f9f9f9;}
   <div class="totals totals-single">
     <div class="tot-box">
       {% if invoice.gst_type == 'cgst_sgst' %}
-      <div class="tot-row"><span>CGST</span><span>Rs.{{ invoice.cgst_amount|floatformat:2 }}</span></div>
-      <div class="tot-row"><span>SGST</span><span>Rs.{{ invoice.sgst_amount|floatformat:2 }}</span></div>
+      <div class="tot-row"><span>CGST</span><span>Rs.{{ invoice.cgst_amount|inr }}</span></div>
+      <div class="tot-row"><span>SGST</span><span>Rs.{{ invoice.sgst_amount|inr }}</span></div>
       {% elif invoice.gst_type == 'igst' %}
-      <div class="tot-row"><span>IGST</span><span>Rs.{{ invoice.igst_amount|floatformat:2 }}</span></div>
+      <div class="tot-row"><span>IGST</span><span>Rs.{{ invoice.igst_amount|inr }}</span></div>
       {% endif %}
-      <div class="tot-row"><span>Total GST</span><span>Rs.{{ invoice.total_gst|floatformat:2 }}</span></div>
-      <div class="tot-row grand"><span>TOTAL AMOUNT</span><span>Rs.{{ invoice.grand_total|floatformat:2 }}</span></div>
+      <div class="tot-row"><span>Total GST</span><span>Rs.{{ invoice.total_gst|inr }}</span></div>
+      <div class="tot-row grand"><span>TOTAL AMOUNT</span><span>Rs.{{ invoice.grand_total|inr }}</span></div>
     </div>
   </div>
 
@@ -186,26 +186,26 @@ table.items tr:nth-child(even){background:#f9f9f9;}
       {% for row in hsn_rows %}
       <tr>
         <td class="c">{{ row.hsn_sac|default:"-" }}</td>
-        <td class="r">{{ row.taxable|floatformat:2 }}</td>
+        <td class="r">{{ row.taxable|inr }}</td>
         {% if invoice.gst_type == 'cgst_sgst' %}
-        <td class="c">{{ row.half_rate|floatformat:1 }}%</td><td class="r">{{ row.cgst|floatformat:2 }}</td>
-        <td class="c">{{ row.half_rate|floatformat:1 }}%</td><td class="r">{{ row.sgst|floatformat:2 }}</td>
+        <td class="c">{{ row.half_rate|floatformat:1 }}%</td><td class="r">{{ row.cgst|inr }}</td>
+        <td class="c">{{ row.half_rate|floatformat:1 }}%</td><td class="r">{{ row.sgst|inr }}</td>
         {% elif invoice.gst_type == 'igst' %}
-        <td class="c">{{ row.gst_rate|floatformat:0 }}%</td><td class="r">{{ row.igst|floatformat:2 }}</td>
+        <td class="c">{{ row.gst_rate|floatformat:0 }}%</td><td class="r">{{ row.igst|inr }}</td>
         {% endif %}
-        <td class="r">{{ row.total_tax|floatformat:2 }}</td>
+        <td class="r">{{ row.total_tax|inr }}</td>
       </tr>
       {% endfor %}
       <tr style="font-weight:700;background:#f0f0f0;">
         <td class="c">Total</td>
-        <td class="r">{{ invoice.taxable_amount|floatformat:2 }}</td>
+        <td class="r">{{ invoice.taxable_amount|inr }}</td>
         {% if invoice.gst_type == 'cgst_sgst' %}
-        <td></td><td class="r">{{ invoice.cgst_amount|floatformat:2 }}</td>
-        <td></td><td class="r">{{ invoice.sgst_amount|floatformat:2 }}</td>
+        <td></td><td class="r">{{ invoice.cgst_amount|inr }}</td>
+        <td></td><td class="r">{{ invoice.sgst_amount|inr }}</td>
         {% elif invoice.gst_type == 'igst' %}
-        <td></td><td class="r">{{ invoice.igst_amount|floatformat:2 }}</td>
+        <td></td><td class="r">{{ invoice.igst_amount|inr }}</td>
         {% endif %}
-        <td class="r">{{ invoice.total_gst|floatformat:2 }}</td>
+        <td class="r">{{ invoice.total_gst|inr }}</td>
       </tr>
     </tbody>
   </table>

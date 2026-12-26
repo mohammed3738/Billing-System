@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load billing_extras %}
 {% block title %}{{ invoice.invoice_number }} — TFS{% endblock %}
 {% block page_title %}{{ invoice.invoice_number }}{% endblock %}
 {% block content %}
@@ -79,9 +80,9 @@
             <td>{{ item.description }}{% if item.product_description %}<div style="font-size:11px;color:var(--text-muted);margin-top:3px;">{{ item.product_description|linebreaksbr }}</div>{% elif item.product.description %}<div style="font-size:11px;color:var(--text-muted);margin-top:3px;">{{ item.product.description|linebreaksbr }}</div>{% endif %}</td>
             <td style="color:var(--text-muted);">{{ item.hsn_sac|default:"—" }}</td>
             <td>{{ item.quantity }} {{ item.unit }}</td>
-            <td>₹{{ item.rate|floatformat:2 }}</td>
+            <td>₹{{ item.rate|inr }}</td>
             <td>{{ item.gst_rate }}%</td>
-            <td style="text-align:right;font-weight:600;">₹{{ item.amount|floatformat:2 }}</td>
+            <td style="text-align:right;font-weight:600;">₹{{ item.amount|inr }}</td>
           </tr>
           {% endfor %}
           </tbody>
@@ -90,19 +91,19 @@
       <!-- Totals -->
       <div style="display:flex;justify-content:flex-end;padding:14px 16px;border-top:1px solid var(--border);">
         <table style="width:280px;font-size:13px;">
-          <tr><td style="color:var(--text-muted);padding:4px 0;">Subtotal</td><td style="text-align:right;">₹{{ invoice.subtotal|floatformat:2 }}</td></tr>
+          <tr><td style="color:var(--text-muted);padding:4px 0;">Subtotal</td><td style="text-align:right;">₹{{ invoice.subtotal|inr }}</td></tr>
           {% if invoice.gst_type == 'cgst_sgst' %}
-          <tr><td style="color:var(--text-muted);padding:4px 0;">CGST</td><td style="text-align:right;">₹{{ invoice.cgst_amount|floatformat:2 }}</td></tr>
-          <tr><td style="color:var(--text-muted);padding:4px 0;">SGST</td><td style="text-align:right;">₹{{ invoice.sgst_amount|floatformat:2 }}</td></tr>
+          <tr><td style="color:var(--text-muted);padding:4px 0;">CGST</td><td style="text-align:right;">₹{{ invoice.cgst_amount|inr }}</td></tr>
+          <tr><td style="color:var(--text-muted);padding:4px 0;">SGST</td><td style="text-align:right;">₹{{ invoice.sgst_amount|inr }}</td></tr>
           {% elif invoice.gst_type == 'igst' %}
-          <tr><td style="color:var(--text-muted);padding:4px 0;">IGST</td><td style="text-align:right;">₹{{ invoice.igst_amount|floatformat:2 }}</td></tr>
+          <tr><td style="color:var(--text-muted);padding:4px 0;">IGST</td><td style="text-align:right;">₹{{ invoice.igst_amount|inr }}</td></tr>
           {% endif %}
           <tr><td colspan="2"><hr style="border-color:var(--border);margin:6px 0;"/></td></tr>
           <tr><td style="font-weight:700;font-size:16px;padding:4px 0;">Grand Total</td>
-              <td style="text-align:right;font-weight:700;font-size:18px;color:var(--accent);">₹{{ invoice.grand_total|floatformat:2 }}</td></tr>
-          <tr><td style="color:var(--success);padding:4px 0;">Paid</td><td style="text-align:right;color:var(--success);">₹{{ invoice.amount_paid|floatformat:2 }}</td></tr>
+              <td style="text-align:right;font-weight:700;font-size:18px;color:var(--accent);">₹{{ invoice.grand_total|inr }}</td></tr>
+          <tr><td style="color:var(--success);padding:4px 0;">Paid</td><td style="text-align:right;color:var(--success);">₹{{ invoice.amount_paid|inr }}</td></tr>
           <tr><td style="color:var(--warning);padding:4px 0;font-weight:600;">Balance Due</td>
-              <td style="text-align:right;font-weight:700;color:var(--warning);">₹{{ invoice.balance_due|floatformat:2 }}</td></tr>
+              <td style="text-align:right;font-weight:700;color:var(--warning);">₹{{ invoice.balance_due|inr }}</td></tr>
         </table>
       </div>
       {% if invoice.terms_conditions %}
@@ -122,11 +123,11 @@
       <div style="background:rgba(255,255,255,.04);border-radius:10px;padding:12px;margin-bottom:14px;">
         <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
           <span style="font-size:12px;color:var(--text-muted);">Invoice Total</span>
-          <span style="font-weight:600;">₹{{ invoice.grand_total|floatformat:2 }}</span>
+          <span style="font-weight:600;">₹{{ invoice.grand_total|inr }}</span>
         </div>
         <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
           <span style="font-size:12px;color:var(--success);">Paid</span>
-          <span style="color:var(--success);font-weight:600;">₹{{ invoice.amount_paid|floatformat:2 }}</span>
+          <span style="color:var(--success);font-weight:600;">₹{{ invoice.amount_paid|inr }}</span>
         </div>
         <div style="background:rgba(255,255,255,.07);border-radius:4px;height:6px;margin-bottom:8px;">
           {% if invoice.grand_total > 0 %}
@@ -135,7 +136,7 @@
         </div>
         <div style="display:flex;justify-content:space-between;">
           <span style="font-size:12px;color:var(--warning);">Balance Due</span>
-          <span style="color:var(--warning);font-weight:700;">₹{{ invoice.balance_due|floatformat:2 }}</span>
+          <span style="color:var(--warning);font-weight:700;">₹{{ invoice.balance_due|inr }}</span>
         </div>
       </div>
 
@@ -146,7 +147,7 @@
         {% for p in payments %}
         <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:10px 12px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">
           <div>
-            <div style="font-size:13px;font-weight:600;color:var(--success);">₹{{ p.amount|floatformat:2 }}</div>
+            <div style="font-size:13px;font-weight:600;color:var(--success);">₹{{ p.amount|inr }}</div>
             <div style="font-size:11px;color:var(--text-muted);">{{ p.payment_date|date:"d M Y" }} · {{ p.get_mode_display }}</div>
             {% if p.reference_no %}<div style="font-size:11px;color:var(--text-muted);">Ref: {{ p.reference_no }}</div>{% endif %}
           </div>

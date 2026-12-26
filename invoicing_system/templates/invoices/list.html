@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load billing_extras %}
 {% block title %}Invoices — TFS{% endblock %}
 {% block page_title %}Invoices{% endblock %}
 {% block content %}
@@ -42,9 +43,9 @@
       <td style="font-size:13px;{% if inv.status == 'overdue' %}color:var(--danger);{% endif %}">
         {{ inv.due_date|date:"d M Y"|default:"—" }}
       </td>
-      <td style="font-weight:600;">₹{{ inv.grand_total|floatformat:0 }}</td>
-      <td style="color:var(--success);">₹{{ inv.amount_paid|floatformat:0 }}</td>
-      <td style="{% if inv.balance_due > 0 %}color:var(--warning);{% endif %}font-weight:500;">₹{{ inv.balance_due|floatformat:0 }}</td>
+      <td style="font-weight:600;">₹{{ inv.grand_total|inr:0 }}</td>
+      <td style="color:var(--success);">₹{{ inv.amount_paid|inr:0 }}</td>
+      <td style="{% if inv.balance_due > 0 %}color:var(--warning);{% endif %}font-weight:500;">₹{{ inv.balance_due|inr:0 }}</td>
       <td><span class="badge-status badge-{{ inv.status }}">{{ inv.get_status_display }}</span></td>
       <td>
         <div class="d-flex gap-1">

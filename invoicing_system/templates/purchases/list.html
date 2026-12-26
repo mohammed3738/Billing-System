@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load billing_extras %}
 {% block title %}Purchase Invoices — TFS{% endblock %}
 {% block page_title %}Purchase Invoices{% endblock %}
 {% block content %}
@@ -18,7 +19,7 @@
 
 <div class="card-dark mb-3" style="display:flex;justify-content:space-between;align-items:center;">
   <div><span style="color:var(--text-muted);font-size:12px;">TOTAL PURCHASES</span>
-    <div style="font-size:22px;font-weight:700;">₹{{ total|floatformat:2 }}</div></div>
+    <div style="font-size:22px;font-weight:700;">₹{{ total|inr }}</div></div>
   <div style="text-align:right;"><span style="color:var(--text-muted);font-size:12px;">INVOICES</span>
     <div style="font-size:22px;font-weight:700;">{{ purchases|length }}</div></div>
 </div>
@@ -34,7 +35,7 @@
       <td style="font-size:13px;">{{ p.purchase_date|date:"d M Y" }}</td>
       <td style="color:var(--accent);font-weight:600;">{{ p.invoice_number }}</td>
       <td style="font-weight:500;">{{ p.vendor_name }}</td>
-      <td style="font-weight:600;">₹{{ p.amount|floatformat:2 }}</td>
+      <td style="font-weight:600;">₹{{ p.amount|inr }}</td>
       <td>
         {% if p.attachment %}
           <a href="{{ p.attachment.url }}" target="_blank" class="btn-ghost" style="padding:4px 8px;font-size:12px;"
