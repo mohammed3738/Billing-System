@@ -8,6 +8,7 @@ from .forms import PaymentForm
 from clients.models import Client
 from products.models import Product
 from core.tenancy import company_required, get_company, get_company_user
+from core.gst import hsn_summary
 from decimal import Decimal
 import json, datetime
 
@@ -206,7 +207,10 @@ def invoice_delete(request, pk):
 def invoice_print(request, pk):
     company = get_company(request.user)
     invoice = get_object_or_404(Invoice, pk=pk, company=company)
-    return render(request, 'invoices/print.html', {'invoice': invoice, 'company': company})
+    return render(request, 'invoices/print.html', {
+        'invoice': invoice, 'company': company,
+        'hsn_rows': hsn_summary(invoice.items.all(), invoice.gst_type),
+    })
 
 @company_required
 def add_payment(request, pk):

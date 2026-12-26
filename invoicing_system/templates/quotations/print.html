@@ -30,9 +30,13 @@ table.items td.r{text-align:right;}
 table.items td.c{text-align:center;}
 table.items tr:nth-child(even){background:#f9f9f9;}
 .totals{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-bottom:2mm;}
-.gst-tbl{width:100%;border-collapse:collapse;}
-.gst-tbl th,.gst-tbl td{border:1px solid #ccc;padding:3px 6px;font-size:10px;text-align:center;}
-.gst-tbl th{background:#e8eef5;font-weight:700;}
+.totals-single{grid-template-columns:1fr;justify-items:end;}
+.totals-single .tot-box{width:260px;}
+.hsn-tbl{width:100%;border-collapse:collapse;margin-bottom:2mm;}
+.hsn-tbl th,.hsn-tbl td{border:1px solid #ccc;padding:3px 6px;font-size:10px;text-align:center;}
+.hsn-tbl th{background:#e8eef5;font-weight:700;}
+.hsn-tbl td.r{text-align:right;}
+.hsn-tbl td.c{text-align:center;}
 .tot-box{border:1px solid #999;}
 .tot-row{display:flex;justify-content:space-between;padding:4px 8px;border-bottom:1px solid #eee;font-size:11px;}
 .tot-row.grand{background:#1a3a5c;color:#fff;font-weight:700;font-size:13px;border:none;}
@@ -137,29 +141,7 @@ table.items tr:nth-child(even){background:#f9f9f9;}
     </tbody>
   </table>
 
-  <div class="totals">
-    <div>
-      <table class="gst-tbl">
-        <thead>
-          {% if invoice.gst_type == 'cgst_sgst' %}
-          <tr><th>Taxable Amt</th><th>CGST%</th><th>CGST Rs.</th><th>SGST%</th><th>SGST Rs.</th></tr>
-          {% elif invoice.gst_type == 'igst' %}
-          <tr><th>Taxable Amt</th><th>IGST%</th><th>IGST Rs.</th></tr>
-          {% else %}
-          <tr><th>Taxable Amount</th></tr>
-          {% endif %}
-        </thead>
-        <tbody>
-          {% if invoice.gst_type == 'cgst_sgst' %}
-          <tr><td>{{ invoice.taxable_amount|floatformat:2 }}</td><td>9%</td><td>{{ invoice.cgst_amount|floatformat:2 }}</td><td>9%</td><td>{{ invoice.sgst_amount|floatformat:2 }}</td></tr>
-          {% elif invoice.gst_type == 'igst' %}
-          <tr><td>{{ invoice.taxable_amount|floatformat:2 }}</td><td>18%</td><td>{{ invoice.igst_amount|floatformat:2 }}</td></tr>
-          {% else %}
-          <tr><td>{{ invoice.taxable_amount|floatformat:2 }}</td></tr>
-          {% endif %}
-        </tbody>
-      </table>
-    </div>
+  <div class="totals totals-single">
     <div class="tot-box">
       {% if invoice.gst_type == 'cgst_sgst' %}
       <div class="tot-row"><span>CGST</span><span>Rs.{{ invoice.cgst_amount|floatformat:2 }}</span></div>
@@ -173,6 +155,57 @@ table.items tr:nth-child(even){background:#f9f9f9;}
   </div>
 
   <div class="words-box"><strong>Amount (in words):</strong> {{ invoice.grand_total|amount_in_words }}</div>
+
+  <table class="hsn-tbl">
+    <thead>
+      <tr>
+        <th rowspan="2">HSN/SAC</th>
+        <th rowspan="2">Taxable<br/>Value</th>
+        {% if invoice.gst_type == 'cgst_sgst' %}
+        <th colspan="2">Central Tax</th>
+        <th colspan="2">State Tax</th>
+        {% elif invoice.gst_type == 'igst' %}
+        <th colspan="2">Integrated Tax</th>
+        {% endif %}
+        <th rowspan="2">Total<br/>Tax Amount</th>
+      </tr>
+      <tr>
+        {% if invoice.gst_type == 'cgst_sgst' %}
+        <th>Rate</th><th>Amount</th><th>Rate</th><th>Amount</th>
+        {% elif invoice.gst_type == 'igst' %}
+        <th>Rate</th><th>Amount</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in hsn_rows %}
+      <tr>
+        <td class="c">{{ row.hsn_sac|default:"-" }}</td>
+        <td class="r">{{ row.taxable|floatformat:2 }}</td>
+        {% if invoice.gst_type == 'cgst_sgst' %}
+        <td class="c">{{ row.half_rate|floatformat:1 }}%</td><td class="r">{{ row.cgst|floatformat:2 }}</td>
+        <td class="c">{{ row.half_rate|floatformat:1 }}%</td><td class="r">{{ row.sgst|floatformat:2 }}</td>
+        {% elif invoice.gst_type == 'igst' %}
+        <td class="c">{{ row.gst_rate|floatformat:0 }}%</td><td class="r">{{ row.igst|floatformat:2 }}</td>
+        {% endif %}
+        <td class="r">{{ row.total_tax|floatformat:2 }}</td>
+      </tr>
+      {% endfor %}
+      <tr style="font-weight:700;background:#f0f0f0;">
+        <td class="c">Total</td>
+        <td class="r">{{ invoice.taxable_amount|floatformat:2 }}</td>
+        {% if invoice.gst_type == 'cgst_sgst' %}
+        <td></td><td class="r">{{ invoice.cgst_amount|floatformat:2 }}</td>
+        <td></td><td class="r">{{ invoice.sgst_amount|floatformat:2 }}</td>
+        {% elif invoice.gst_type == 'igst' %}
+        <td></td><td class="r">{{ invoice.igst_amount|floatformat:2 }}</td>
+        {% endif %}
+        <td class="r">{{ invoice.total_gst|floatformat:2 }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="words-box"><strong>Tax Amount (in words):</strong> {{ invoice.total_gst|amount_in_words }}</div>
 
   <div class="footer">
     <div>

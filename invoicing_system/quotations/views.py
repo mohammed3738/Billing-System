@@ -9,6 +9,7 @@ from .models import Quotation, QuotationItem
 from clients.models import Client
 from products.models import Product
 from core.tenancy import company_required, get_company, get_company_user
+from core.gst import hsn_summary
 from decimal import Decimal
 import json, datetime
 
@@ -204,7 +205,10 @@ def quotation_delete(request, pk):
 def quotation_print(request, pk):
     company = get_company(request.user)
     quotation = get_object_or_404(Quotation, pk=pk, company=company)
-    return render(request, 'quotations/print.html', {'quotation': quotation, 'invoice': quotation, 'company': company})
+    return render(request, 'quotations/print.html', {
+        'quotation': quotation, 'invoice': quotation, 'company': company,
+        'hsn_rows': hsn_summary(quotation.items.all(), quotation.gst_type),
+    })
 
 
 @company_required
