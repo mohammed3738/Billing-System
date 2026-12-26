@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Branding — Taxporium{% endblock %}
+{% block page_title %}Branding{% endblock %}
+{% block content %}
+<div style="max-width:700px;">
+<form method="post" enctype="multipart/form-data">
+{% csrf_token %}
+
+<div class="card-dark mb-3">
+  <div class="sec-hdr"><i class="fa fa-image me-2"></i>Login Page Logo</div>
+  <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:16px;">
+    Upload two versions of your logo (SVG recommended) so it looks right in both themes. The one shown on the login page switches automatically with the dark/light theme toggle.
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+    <div>
+      <label class="form-label">Dark-theme logo (light/white colored)</label>
+      {{ form.logo_dark }}
+      {% if form.logo_dark.errors %}<div style="color:var(--danger);font-size:11.5px;margin-top:4px;">{{ form.logo_dark.errors|first }}</div>{% endif %}
+      <div style="margin-top:10px;padding:18px;border-radius:10px;background:#0f1117;">
+        {% if settings_obj.logo_dark %}
+        <img src="{{ settings_obj.logo_dark.url }}" style="max-width:100%;max-height:70px;display:block;margin:0 auto;"/>
+        {% else %}
+        <div style="text-align:center;color:#64748b;font-size:11.5px;">No logo uploaded — default shown</div>
+        {% endif %}
+      </div>
+    </div>
+    <div>
+      <label class="form-label">Light-theme logo (dark colored)</label>
+      {{ form.logo_light }}
+      {% if form.logo_light.errors %}<div style="color:var(--danger);font-size:11.5px;margin-top:4px;">{{ form.logo_light.errors|first }}</div>{% endif %}
+      <div style="margin-top:10px;padding:18px;border-radius:10px;background:#f4f7fb;">
+        {% if settings_obj.logo_light %}
+        <img src="{{ settings_obj.logo_light.url }}" style="max-width:100%;max-height:70px;display:block;margin:0 auto;"/>
+        {% else %}
+        <div style="text-align:center;color:#6b7280;font-size:11.5px;">No logo uploaded — default shown</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<button type="submit" class="btn-accent"><i class="fa fa-check me-1"></i>Save Branding</button>
+</form>
+</div>
+{% endblock %}

@@ -5,6 +5,7 @@ app_name = 'superadmin'
 
 urlpatterns = [
     path('',                                    views.company_list,       name='company_list'),
+    path('settings/',                           views.site_settings,      name='site_settings'),
     path('enter-company/<int:pk>/',             views.enter_company,      name='enter_company'),
     path('exit-company/',                       views.exit_company,       name='exit_company'),
     path('company/create/',                     views.company_create,     name='company_create'),

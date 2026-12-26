@@ -1,6 +1,6 @@
 from django import forms
 from django.forms import inlineformset_factory
-from .models import Company, CompanyUser, CompanyDocument
+from .models import Company, CompanyUser, CompanyDocument, SiteSettings
 
 class CompanyForm(forms.ModelForm):
     class Meta:
@@ -50,3 +50,13 @@ CompanyDocumentFormSet = inlineformset_factory(
     extra=0,
     can_delete=True,
 )
+
+
+class SiteSettingsForm(forms.ModelForm):
+    class Meta:
+        model = SiteSettings
+        fields = ['logo_light', 'logo_dark']
+        widgets = {
+            'logo_light': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': '.svg,.png,.jpg,.jpeg,.webp'}),
+            'logo_dark': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': '.svg,.png,.jpg,.jpeg,.webp'}),
+        }

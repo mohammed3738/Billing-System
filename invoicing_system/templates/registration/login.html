@@ -1,10 +1,15 @@
 {% extends "base.html" %}
 {% load static %}
 {% block auth_content %}
+<style>
+  body.light-theme .login-logo-dark{display:none!important;}
+  body.light-theme .login-logo-light{display:block!important;}
+</style>
 <div style="min-height:100vh;background:var(--bg-dark);display:flex;align-items:center;justify-content:center;">
   <div style="width:380px;">
     <div style="text-align:center;margin-bottom:32px;">
-      <img src="{% static 'images/taxporium-logo.jpeg' %}" alt="Taxporium" style="width:100%;max-width:340px;height:auto;display:block;margin:0 auto 18px;"/>
+      <img src="{{ site_logo_dark }}" alt="Taxporium" class="login-logo login-logo-dark" style="width:100%;max-width:340px;height:auto;display:block;margin:0 auto 18px;"/>
+      <img src="{{ site_logo_light }}" alt="Taxporium" class="login-logo login-logo-light" style="width:100%;max-width:340px;height:auto;display:none;margin:0 auto 18px;"/>
       <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px;">Taxporium</div>
       <div style="color:var(--text-muted);font-size:13px;margin-top:4px;">Invoicing & Billing System</div>
     </div>

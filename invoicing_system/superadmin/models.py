@@ -1,6 +1,9 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.core.validators import FileExtensionValidator
 import os
+
+LOGO_EXTENSIONS = ['svg', 'png', 'jpg', 'jpeg', 'webp']
 
 DOCUMENT_TYPE_CHOICES = [
     ('PAN', 'PAN Card'),
@@ -92,3 +95,29 @@ class CompanyDocument(models.Model):
         if self.attachment:
             return os.path.basename(self.attachment.name)
         return None
+
+
+class SiteSettings(models.Model):
+    """Singleton: product-wide branding (login page logo etc), editable by superadmin."""
+    logo_light = models.FileField(
+        upload_to='site_branding/', blank=True, null=True,
+        validators=[FileExtensionValidator(LOGO_EXTENSIONS)],
+        help_text='Shown on light backgrounds / light theme. SVG recommended.',
+    )
+    logo_dark = models.FileField(
+        upload_to='site_branding/', blank=True, null=True,
+        validators=[FileExtensionValidator(LOGO_EXTENSIONS)],
+        help_text='Shown on dark backgrounds / dark theme. SVG recommended.',
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name_plural = 'Site Settings'
+
+    def __str__(self):
+        return 'Site Branding'
+
+    @classmethod
+    def get_solo(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj

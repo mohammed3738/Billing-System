@@ -3,8 +3,8 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.contrib import messages
 from django.http import JsonResponse
-from .models import Company, CompanyUser, CompanyDocument
-from .forms import CompanyForm, CompanyUserForm, CompanyDocumentFormSet
+from .models import Company, CompanyUser, CompanyDocument, SiteSettings
+from .forms import CompanyForm, CompanyUserForm, CompanyDocumentFormSet, SiteSettingsForm
 from core.tenancy import admin_required, company_required, get_company, get_company_user, SUPERADMIN_COMPANY_SESSION_KEY
 import json
 
@@ -84,6 +84,20 @@ def company_document_delete(request, pk):
         messages.success(request, 'Document removed.')
         return redirect('superadmin:company_detail', pk=company_pk)
     return JsonResponse({'error': 'POST required'}, status=405)
+
+
+@superadmin_required
+def site_settings(request):
+    obj = SiteSettings.get_solo()
+    if request.method == 'POST':
+        form = SiteSettingsForm(request.POST, request.FILES, instance=obj)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Branding updated!')
+            return redirect('superadmin:site_settings')
+    else:
+        form = SiteSettingsForm(instance=obj)
+    return render(request, 'superadmin/site_settings.html', {'form': form, 'settings_obj': obj})
 
 
 @superadmin_required
