@@ -85,6 +85,9 @@ def client_get_or_create(request):
         if qs.exists():
             client = qs.first()
             created = False
+            if not client.is_active:
+                client.is_active = True
+                client.save(update_fields=['is_active'])
         else:
             client = Client.objects.create(company=company, vendor_name=name)
             created = True
